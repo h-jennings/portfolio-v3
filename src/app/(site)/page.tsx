@@ -129,17 +129,33 @@ const cardWrapper = css({
   minW: { base: '90%', bp1: '45%', bp2: '220px' },
   ml: 's',
   scrollSnapAlign: 'start',
-  scrollMarginInlineStart: '3xs',
+  scrollMarginInlineStart: { base: 's', bp2: '3xs' },
   _firstOfType: { ml: 'none' },
+  bp2Down: {
+    pos: 'relative',
+    _lastOfType: {
+      _after: {
+        content: '""',
+        pos: 'absolute',
+        top: 0,
+        left: '100%',
+        w: 'var(--spacing-s)',
+        h: '1px',
+      },
+    },
+  },
 });
 
 const scrollRootBleedStyles = css({
-  marginInline: '-3xs',
-  w: 'calc(100% + var(--spacing-3xs) * 2)',
+  marginInline: { base: '-s', bp2: '-3xs' },
+  w: {
+    base: 'calc(100% + var(--spacing-s) * 2)',
+    bp2: 'calc(100% + var(--spacing-3xs) * 2)',
+  },
 });
 
 const cardScrollContentStyles = css({
-  px: '3xs',
+  px: { base: 's', bp2: '3xs' },
   py: '2xs',
 });
 

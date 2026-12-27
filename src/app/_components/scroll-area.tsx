@@ -9,7 +9,6 @@ import { css, cx } from 'ds/css';
 import * as React from 'react';
 
 const SCROLLBAR_SIZE = 10;
-const EDGE_FADE = '24px';
 
 interface HorizontalScrollAreaProps {
   className?: string;
@@ -47,13 +46,16 @@ const viewport = css({
   w: 'full',
   h: 'full',
   scrollSnapType: 'x mandatory',
-  // The overflow variable lives on the root and doesn't inherit by default.
-  '--scroll-area-overflow-x-end': 'inherit',
-  // Only the trailing edge fades: snapping parks the current card flush at the
-  // start, so a leading fade would dim the card being read. Eased stops and a
-  // floor keep the peeking card visible rather than washed out.
-  '--fade': `min(${EDGE_FADE}, var(--scroll-area-overflow-x-end))`,
-  maskImage: `linear-gradient(to left, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.5) calc(var(--fade) * 0.25), rgb(0 0 0 / 0.75) calc(var(--fade) * 0.5), rgb(0 0 0 / 0.92) calc(var(--fade) * 0.75), #000 var(--fade))`,
+  bp2Down: {
+    // The scroll area sets these on its root and they don't inherit by default.
+    '--scroll-area-overflow-x-start': 'inherit',
+    '--scroll-area-overflow-x-end': 'inherit',
+    '--fade-start':
+      'min(var(--spacing-s), var(--scroll-area-overflow-x-start, 0px))',
+    '--fade-end': 'min(40px, var(--scroll-area-overflow-x-end, 0px))',
+    maskImage:
+      'linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), rgb(0 0 0 / 0.74) calc(100% - var(--fade-end) * 0.7), rgb(0 0 0 / 0.26) calc(100% - var(--fade-end) * 0.3), transparent)',
+  },
 });
 
 const content = css({
