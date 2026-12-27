@@ -342,7 +342,9 @@ const ConnectLinkListItem = ({
         {label}
       </h3>
       <div style={{ gridColumn: '2 / span 2' }}>
-        <div>{children}</div>
+        <div className={flex({ align: 'center', minH: '24px' })}>
+          {children}
+        </div>
       </div>
     </li>
   );
