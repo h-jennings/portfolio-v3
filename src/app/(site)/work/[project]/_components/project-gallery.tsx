@@ -22,6 +22,18 @@ export const ProjectGallery = () => {
             display: 'grid',
             gap: 's',
             gridTemplateColumns: 'repeat(3, 40%)',
+            bp1Down: {
+              pos: 'relative',
+              _after: {
+                content: '""',
+                pos: 'absolute',
+                gridColumn: '3 / -1',
+                top: 0,
+                left: '100%',
+                w: 'var(--spacing-s)',
+                h: '1px',
+              },
+            },
             bp1: {
               gridTemplateColumns: 'repeat(3, 1fr)',
             },
@@ -93,7 +105,7 @@ const mediaContainer = cva({
     width: '100%',
     overflow: 'hidden',
     scrollSnapAlign: 'start',
-    scrollMarginInlineStart: '2xs',
+    scrollMarginInlineStart: { base: 's', bp1: '2xs' },
     borderRadius: '15px',
     bgColor: 'slate8',
     cursor: 'pointer',
@@ -122,11 +134,14 @@ const mediaContainer = cva({
 });
 
 const scrollRootBleedStyles = css({
-  marginInline: '-2xs',
-  w: 'calc(100% + var(--spacing-2xs) * 2)',
+  marginInline: { base: '-s', bp1: '-2xs' },
+  w: {
+    base: 'calc(100% + var(--spacing-s) * 2)',
+    bp1: 'calc(100% + var(--spacing-2xs) * 2)',
+  },
 });
 
 const cardScrollContentStyles = css({
-  px: '2xs',
+  px: { base: 's', bp1: '2xs' },
   py: '2xs',
 });
