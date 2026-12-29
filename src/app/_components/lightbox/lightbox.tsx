@@ -1,5 +1,6 @@
 'use client';
 
+import { closeButton, raisedControl } from '@/app/_styles/raised-control';
 import { ProjectMedia } from '@/app/_utils/content';
 import {
   Dialog,
@@ -17,6 +18,7 @@ import * as React from 'react';
 import { useCallback } from 'react';
 import { ArrowLeftIcon } from '../icons/ArrowLeftIcon';
 import { ArrowRightIcon } from '../icons/ArrowRightIcon';
+import { CloseIcon } from '../icons/CloseIcon';
 import { ProjectImage } from '../project-image';
 import { ZoomableMedia } from './zoomable-media';
 
@@ -194,16 +196,9 @@ export function Lightbox({
             justifyContent: 'flex-end',
           })}
         >
-          <DialogClose
-            className={css({
-              h: 'auto',
-              fontSize: '1',
-              lineHeight: 'tight',
-              color: 'text1',
-              _hover: { color: 'text2' },
-            })}
-          >
+          <DialogClose className={cx(closeButton, raisedControl)}>
             close
+            <CloseIcon aria-hidden />
           </DialogClose>
         </motion.div>
         <LightboxItems />
@@ -363,7 +358,11 @@ function LightboxItems() {
           aria-label='Previous'
           initial={{ opacity: 0 }}
           animate={controlsAnimate}
-          className={cx(circle({ size: 40, left: 'xs' }), arrowButton)}
+          className={cx(
+            circle({ size: 40, left: 'xs' }),
+            arrowButton,
+            raisedControl,
+          )}
           style={{ left: 12 }}
         >
           <ArrowLeftIcon />
@@ -373,7 +372,11 @@ function LightboxItems() {
           aria-label='Next'
           initial={{ opacity: 0 }}
           animate={controlsAnimate}
-          className={cx(circle({ size: 40, right: 'xs' }), arrowButton)}
+          className={cx(
+            circle({ size: 40, right: 'xs' }),
+            arrowButton,
+            raisedControl,
+          )}
         >
           <ArrowRightIcon />
         </motion.button>
@@ -414,12 +417,9 @@ const arrowButton = css({
   zIndex: 1,
   display: 'grid',
   placeItems: 'center',
-  bgColor: 'uiBg',
   color: 'text2',
   cursor: 'pointer',
-  boxShadow: 'elevation2',
   willChange: 'opacity, transform',
   transformOrigin: 'center',
-  transition: 'background-color 150ms ease',
   scale: 1,
 });

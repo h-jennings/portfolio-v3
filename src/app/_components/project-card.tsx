@@ -193,13 +193,10 @@ const preAgentsChip = css({
   fontSize: 12,
   lineHeight: 'tight',
   whiteSpace: 'nowrap',
-  '--chip-highlight': 'rgb(255 255 255 / 0.8)',
-  boxShadow:
-    'inset 0 1px 0 var(--chip-highlight), inset 0 -1px 1px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.3)',
+  boxShadow: 'raised',
   _dark: {
     backgroundImage:
       'linear-gradient(to bottom, token(colors.gold6), token(colors.gold3))',
-    '--chip-highlight': 'rgb(255 255 255 / 0.18)',
   },
 });
 

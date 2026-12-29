@@ -88,6 +88,7 @@ const root = grid({
   alignItems: 'center',
   rounded: 'pill',
   bgColor: 'slate3',
+  boxShadow: 'recessed',
   isolation: 'isolate',
   border: 'none',
   p: 0,
@@ -118,7 +119,9 @@ const indicator = css({
   inset: 0,
   zIndex: 0,
   rounded: 'round',
-  bgColor: 'slate5',
+  bgColor: { base: 'slate3', _dark: 'slate6' },
+  backgroundImage: 'token(gradients.sheen)',
+  boxShadow: 'raised',
 });
 
 const icon = css({

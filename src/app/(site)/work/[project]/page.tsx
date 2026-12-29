@@ -1,10 +1,11 @@
 import { BackToLink } from '@/app/_components/back-to-link';
 import { ArrowTopRightIcon } from '@/app/_components/icons/ArrowTopRightIcon';
 import { LightboxProvider } from '@/app/_components/lightbox/lightbox';
+import { raisedControl } from '@/app/_styles/raised-control';
 import { PATHS } from '@/app/_utils/constants/paths.constants';
 import { getAllProjects, getProjectBySlug } from '@/app/_utils/content';
 import { getYear } from 'date-fns';
-import { css, cva } from 'ds/css';
+import { css, cva, cx } from 'ds/css';
 import { flex, grid, stack } from 'ds/patterns';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -228,7 +229,11 @@ interface ProjectLinkProps {
 const ProjectLink = ({ link }: ProjectLinkProps) => {
   return (
     <div>
-      <Link className={buttonLink} title={`Visit ${link}`} href={link}>
+      <Link
+        className={cx(buttonLink, raisedControl)}
+        title={`Visit ${link}`}
+        href={link}
+      >
         <span>Visit Site</span>
         <ArrowTopRightIcon />
       </Link>
@@ -270,15 +275,7 @@ const buttonLink = css({
   alignItems: 'center',
   fontSize: '1',
   px: 's',
-  transition: 'default',
-  bgColor: 'surface1',
   rounded: 5,
-  border: '1px solid',
-  borderColor: 'surface2',
   minW: 90,
   minH: 40,
-  transitionProperty: 'backgroundColor, opacity',
-  _hover: {
-    bgColor: 'slate4',
-  },
 });

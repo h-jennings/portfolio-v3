@@ -1,5 +1,6 @@
 'use client';
 
+import { closeButton, raisedControl } from '@/app/_styles/raised-control';
 import {
   Dialog,
   DialogBackdrop,
@@ -18,6 +19,7 @@ import {
 } from 'motion/react';
 import Image from 'next/image';
 import * as React from 'react';
+import { CloseIcon } from '../icons/CloseIcon';
 
 interface Slide {
   id: number;
@@ -217,7 +219,10 @@ export function GalleryLightbox() {
             animate={controlsAnimate}
             className={topBar}
           >
-            <DialogClose className={closeBtn}>close</DialogClose>
+            <DialogClose className={cx(closeButton, raisedControl)}>
+              close
+              <CloseIcon aria-hidden />
+            </DialogClose>
           </motion.div>
 
           {/* The arrows sit beside the animated stage, not in it, so they
@@ -271,7 +276,7 @@ export function GalleryLightbox() {
               aria-label='Previous'
               initial={{ opacity: 0 }}
               animate={controlsAnimate}
-              className={cx(arrowBtn, arrowLeft)}
+              className={cx(arrowBtn, arrowLeft, raisedControl)}
             >
               <ChevronIcon dir='left' />
             </motion.button>
@@ -281,7 +286,7 @@ export function GalleryLightbox() {
               aria-label='Next'
               initial={{ opacity: 0 }}
               animate={controlsAnimate}
-              className={cx(arrowBtn, arrowRight)}
+              className={cx(arrowBtn, arrowRight, raisedControl)}
             >
               <ChevronIcon dir='right' />
             </motion.button>
@@ -507,18 +512,6 @@ const topBar = css({
   justifyContent: 'flex-end',
 });
 
-const closeBtn = css({
-  h: 'auto',
-  fontSize: '1',
-  lineHeight: 'tight',
-  color: 'text1',
-  background: 'transparent',
-  border: 'none',
-  cursor: 'pointer',
-  appearance: 'none',
-  _hover: { color: 'text2' },
-});
-
 const stageFrame = css({
   flex: '1 1 0',
   minHeight: 0,
@@ -577,16 +570,10 @@ const arrowBtn = css({
   w: '40px',
   h: '40px',
   rounded: 'round',
-  bgColor: 'uiBg',
   color: 'text2',
-  border: '1px solid',
-  borderColor: 'slate6',
   cursor: 'pointer',
   appearance: 'none',
-  boxShadow: 'elevation2',
   willChange: 'opacity, transform',
-  transition: 'background-color 150ms ease',
-  _hover: { bgColor: 'slate3' },
 });
 
 const arrowLeft = css({ left: '12px' });

@@ -134,6 +134,32 @@ const elevationShadows = Object.fromEntries(
   ]),
 );
 
+const drops = '0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.3)';
+const underside = 'inset 0 -1px 1px rgb(0 0 0 / 0.12)';
+
+const controlShadows = {
+  raised: {
+    value: {
+      base: `inset 0 1px 0 rgb(255 255 255 / 0.8), ${underside}, ${drops}`,
+      _dark: `inset 0 1px 0 rgb(255 255 255 / 0.18), ${underside}, ${drops}`,
+    },
+  },
+  pressed: {
+    value: {
+      base: 'inset 0 1px 1px rgb(0 0 0 / 0.16), inset 0 2px 5px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.24), 0 1px 0 rgb(255 255 255 / 0.9)',
+      _dark:
+        'inset 0 1px 1px rgb(0 0 0 / 0.5), inset 0 2px 5px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.1)',
+    },
+  },
+  recessed: {
+    value: {
+      base: 'inset 0 1px 2px rgb(0 0 0 / 0.14), 0 1px 0 rgb(255 255 255 / 0.8)',
+      _dark:
+        'inset 0 1px 2px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.08)',
+    },
+  },
+};
+
 export const semanticTokens = defineSemanticTokens({
   colors: {
     ...colors,
@@ -144,5 +170,14 @@ export const semanticTokens = defineSemanticTokens({
       },
     },
   },
-  shadows: elevationShadows,
+  shadows: { ...elevationShadows, ...controlShadows },
+  gradients: {
+    sheen: {
+      value: {
+        base: 'linear-gradient(to bottom, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0))',
+        _dark:
+          'linear-gradient(to bottom, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0))',
+      },
+    },
+  },
 });
