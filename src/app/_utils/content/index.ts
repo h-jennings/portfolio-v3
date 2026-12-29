@@ -157,6 +157,13 @@ export type Project = { slug: string } & z.infer<
   typeof projectFrontmatterSchema
 >;
 
+const AGENTS_ERA_START = '2025-01-01';
+
+export function isPreAgents({ date }: Pick<Project, 'date'>): boolean {
+  const lastDate = date.at(-1);
+  return lastDate != null && lastDate < AGENTS_ERA_START;
+}
+
 const projectsDir = path.join(process.cwd(), 'src/data/projects');
 
 export function getAllProjects(limit?: number): Array<Project> {
