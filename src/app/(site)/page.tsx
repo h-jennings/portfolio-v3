@@ -55,7 +55,7 @@ const IntroductionSection = () => {
         crafting polished interfaces and designs that scale. Currently working
         as a Senior Frontend Developer at{' '}
         <Link
-          className={link({ underline: true, color: 'accent' })}
+          className={cx(link({ color: 'accent' }), inlineLink)}
           href={PATHS.hyper}
         >
           Hyper Solutions
@@ -65,6 +65,14 @@ const IntroductionSection = () => {
     </section>
   );
 };
+
+const inlineLink = css({
+  textDecorationLine: 'underline',
+  textDecorationThickness: '1px',
+  textUnderlineOffset: '3px',
+  textDecorationColor: 'gold8',
+  _hover: { textDecorationColor: 'gold11' },
+});
 
 const ExperienceSection = () => {
   return (
@@ -105,7 +113,7 @@ const ProjectGrid = () => {
     >
       <div
         className={flex({
-          mb: 'l',
+          mb: { base: 'l', bp2: 'none' },
           wrap: 'nowrap',
           direction: 'row',
         })}
@@ -178,7 +186,7 @@ const ComponentsSection = () => {
       >
         <div
           className={flex({
-            mb: 'l',
+            mb: { base: 'l', bp2: 'none' },
             wrap: 'nowrap',
             direction: 'row',
           })}
@@ -188,12 +196,12 @@ const ComponentsSection = () => {
               <Link
                 href={`${PATHS.components}/${component.slug}`}
                 className={componentCardLink}
-                aria-label={component.title}
               >
                 <ComponentPreview
                   preview={component.preview}
                   sizes='(max-width: 590px) 90vw, (max-width: 767px) 45vw, 220px'
                 />
+                <h3 className={componentCardTitle}>{component.title}</h3>
               </Link>
             </div>
           ))}
@@ -219,6 +227,15 @@ const componentCardLink = css({
   },
 });
 
+const componentCardTitle = css({
+  textStyle: 'base',
+  fontSize: '1',
+  lineHeight: 'tight',
+  mt: 's',
+  px: '3xs',
+  pb: '3xs',
+});
+
 const WritingsSection = () => {
   const writings = sortArrayByDateDesc(getAllWritings());
   const hasWritings = writings.length > 0;
@@ -240,7 +257,7 @@ const WritingsSection = () => {
               className={cx(stack({ gap: '3xs' }), writingsListItem)}
               key={slug}
             >
-              <div>
+              <div className={css({ textStyle: 'body' })}>
                 <Link
                   href={`${PATHS.writing}/${slug}`}
                   className={cx(link(), css({ fontSize: '1' }))}
@@ -270,8 +287,7 @@ const writingsListItem = css({
     content: '" "',
     w: 'full',
     h: 0,
-    borderTop: '1px dashed',
-    borderColor: 'slate8',
+    borderTop: '1px dashed {colors.slate8}',
     pos: 'absolute',
     bottom: 'calc((var(--spacing-m) / 2) * -1)',
     left: 0,
@@ -321,7 +337,7 @@ const ConnectSection = () => {
               jenningsdhunter@gmail.com
             </ConnectListLink>
           </ConnectLinkListItem>
-          <ConnectLinkListItem label='Github'>
+          <ConnectLinkListItem label='GitHub'>
             <ConnectListLink href={PATHS.github}>h-jennings</ConnectListLink>
           </ConnectLinkListItem>
           <ConnectLinkListItem label='LinkedIn'>
