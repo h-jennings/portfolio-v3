@@ -1,5 +1,8 @@
 packages: []
 
+allowBuilds:
+  '@parcel/watcher': false
+
 onlyBuiltDependencies:
   - esbuild
   - sharp
