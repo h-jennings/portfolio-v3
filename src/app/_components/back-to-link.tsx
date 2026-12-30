@@ -1,7 +1,7 @@
 import ArrowLeftIcon from '@/app/_components/icons/ArrowLeftIcon';
-import { css } from 'ds/css';
-import { hstack, linkBox, linkOverlay } from 'ds/patterns';
-import { token } from 'ds/tokens';
+import { pillLink, raisedControl } from '@/app/_styles/raised-control';
+import { css, cx } from 'ds/css';
+import { flex } from 'ds/patterns';
 import Link from 'next/link';
 import * as React from 'react';
 
@@ -14,23 +14,19 @@ export const BackToLink = ({
   href,
 }: React.PropsWithChildren<BackToLinkProps>) => {
   return (
-    <div className={linkBox()}>
-      <div
-        className={hstack({
-          gap: 'xs',
-          mb: 'm',
-        })}
-      >
-        <ArrowLeftIcon color={token('colors.text1')} width={15} aria-hidden />
-        <Link className={linkOverlay({ display: 'flex' })} href={href}>
-          <span
-            className={css({ textStyle: 'base', lineHeight: 'tight' })}
-            style={{ fontSize: 12 }}
-          >
-            {children}
-          </span>
-        </Link>
-      </div>
+    <div className={flex({ mb: 'm' })}>
+      <Link href={href} className={cx(pillLink, backLink, raisedControl)}>
+        <ArrowLeftIcon aria-hidden />
+        {children}
+      </Link>
     </div>
   );
 };
+
+const backLink = css({
+  pl: 8,
+  pr: 10,
+  '@media (hover: hover) and (pointer: fine)': {
+    '&:hover svg': { transform: 'translateX(-2px)' },
+  },
+});

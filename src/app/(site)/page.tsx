@@ -1,5 +1,6 @@
 import { ComponentPreview } from '@/app/_components/component-preview';
 import ArrowRightIcon from '@/app/_components/icons/ArrowRightIcon';
+import { pillLink, raisedControl } from '@/app/_styles/raised-control';
 import { PATHS } from '@/app/_utils/constants/paths.constants';
 import {
   getAllComponents,
@@ -11,9 +12,8 @@ import {
   sortArrayByDateDesc,
 } from '@/app/_utils/helpers/date.helpers';
 import { css, cx } from 'ds/css';
-import { flex, grid, hstack, stack } from 'ds/patterns';
+import { flex, grid, stack } from 'ds/patterns';
 import { link } from 'ds/recipes';
-import { token } from 'ds/tokens';
 import Link from 'next/link';
 
 import { ProjectCard } from '@/app/_components/project-card';
@@ -283,23 +283,20 @@ const ArrowLink = ({
   children,
 }: React.PropsWithChildren<{ href: string }>) => {
   return (
-    <div className={hstack()}>
-      <Link
-        href={href}
-        className={cx(
-          link({
-            color: 'secondary',
-          }),
-          css({ fontSize: '1', lineHeight: 'tight' }),
-        )}
-        style={{ display: 'block' }}
-      >
-        {children}
-      </Link>
-      <ArrowRightIcon aria-hidden color={token('colors.slate11')} />
-    </div>
+    <Link href={href} className={cx(pillLink, arrowLink, raisedControl)}>
+      {children}
+      <ArrowRightIcon aria-hidden />
+    </Link>
   );
 };
+
+const arrowLink = css({
+  pl: 10,
+  pr: 8,
+  '@media (hover: hover) and (pointer: fine)': {
+    '&:hover svg': { transform: 'translateX(2px)' },
+  },
+});
 
 const ConnectSection = () => {
   return (

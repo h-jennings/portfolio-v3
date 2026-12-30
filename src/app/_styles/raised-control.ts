@@ -48,3 +48,22 @@ export const closeButton = css({
     '&:hover svg': { transform: 'rotate(90deg)' },
   },
 });
+
+export const pillLink = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  h: 24,
+  my: -4,
+  rounded: 'pill',
+  fontSize: 12,
+  lineHeight: 'tight',
+  color: 'text1',
+  '& svg': {
+    boxSize: 10,
+    mt: 1,
+    color: 'text2',
+    transition: 'transform 200ms cubic-bezier(0.23, 1, 0.32, 1)',
+    _motionReduce: { transition: 'none' },
+  },
+});
