@@ -72,6 +72,8 @@ export class FullscreenQuad {
 }
 
 const COLUMNS = 160;
+const MIN_ROWS = 32;
+const ROW_STEP = 8;
 const PRESSURE_STEPS = 14;
 
 class DoubleTarget {
@@ -88,6 +90,11 @@ class DoubleTarget {
     [this.read, this.write] = [this.write, this.read];
   }
 
+  setSize(columns: number, rows: number) {
+    this.read.setSize(columns, rows);
+    this.write.setSize(columns, rows);
+  }
+
   dispose() {
     this.read.dispose();
     this.write.dispose();
@@ -102,31 +109,24 @@ export interface Stroke {
 }
 
 export class Fluid {
-  private aspect: number;
-  private velocity: DoubleTarget;
-  private wake: DoubleTarget;
-  private pressure: DoubleTarget;
-  private divergence: WebGLRenderTarget;
+  private rows = MIN_ROWS;
+  private texel = new Vector2(1 / COLUMNS, 1 / MIN_ROWS);
+  private velocity = new DoubleTarget(COLUMNS, MIN_ROWS);
+  private wake = new DoubleTarget(COLUMNS, MIN_ROWS);
+  private pressure = new DoubleTarget(COLUMNS, MIN_ROWS);
+  private divergence = new WebGLRenderTarget(COLUMNS, MIN_ROWS, {
+    type: HalfFloatType,
+    depthBuffer: false,
+  });
   private passes;
 
   constructor(
     private gl: WebGLRenderer,
     private quad: FullscreenQuad,
-    width: number,
-    height: number,
   ) {
-    const rows = Math.max(32, Math.round((COLUMNS * height) / width));
-    const uTexel = { value: new Vector2(1 / COLUMNS, 1 / rows) };
+    const uTexel = { value: this.texel };
     const texture = (): IUniform<Texture | null> => ({ value: null });
 
-    this.aspect = width / height;
-    this.velocity = new DoubleTarget(COLUMNS, rows);
-    this.wake = new DoubleTarget(COLUMNS, rows);
-    this.pressure = new DoubleTarget(COLUMNS, rows);
-    this.divergence = new WebGLRenderTarget(COLUMNS, rows, {
-      type: HalfFloatType,
-      depthBuffer: false,
-    });
     this.passes = {
       advect: createPass(advectShader, {
         uTexel,
@@ -140,7 +140,7 @@ export class Fluid {
         uTexel,
         uSource: texture(),
         uPoint: { value: new Vector2() },
-        uAspect: { value: this.aspect },
+        uAspect: { value: 1 },
         uForce: { value: new Vector3() },
         uRadius: { value: 0 },
       }),
@@ -159,6 +159,21 @@ export class Fluid {
         uVelocity: texture(),
       }),
     };
+  }
+
+  resize(width: number, height: number) {
+    this.passes.splat.uniforms.uAspect.value = width / height;
+
+    const ideal = (COLUMNS * height) / width;
+    const rows = Math.max(MIN_ROWS, Math.round(ideal / ROW_STEP) * ROW_STEP);
+    if (rows === this.rows) return;
+
+    this.rows = rows;
+    this.texel.set(1 / COLUMNS, 1 / rows);
+    this.velocity.setSize(COLUMNS, rows);
+    this.wake.setSize(COLUMNS, rows);
+    this.pressure.setSize(COLUMNS, rows);
+    this.divergence.setSize(COLUMNS, rows);
   }
 
   get velocityTexture() {
@@ -223,7 +238,7 @@ export class Fluid {
     uniforms.uSource.value = target.read.texture;
     uniforms.uDelta.value = delta;
     uniforms.uDecay.value = decay;
-    uniforms.uViscosity.value = viscosity;
+    uniforms.uViscosity.value = 1 - Math.pow(1 - viscosity, delta * 60);
     this.quad.render(this.gl, material, target.write);
     target.swap();
   }

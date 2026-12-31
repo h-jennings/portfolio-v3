@@ -11,21 +11,11 @@ export const TideStage = ({ children }: React.PropsWithChildren) => {
   const pageRef = React.useRef<HTMLDivElement>(null);
   const artRef = React.useRef<HTMLDivElement>(null);
   const isNear = useInView(artRef, '600px');
-  const isVisible = useInView(artRef, '20px');
+  const isVisible = useInView(artRef, '-1px');
   const [isLoaded, setIsLoaded] = React.useState(false);
   const still = useReducedMotion() === true;
 
   if (isNear && !isLoaded) setIsLoaded(true);
-
-  // Stops the browser's own bounce from fighting the stretch.
-  React.useEffect(() => {
-    if (!isVisible || still) return;
-    const { style } = document.documentElement;
-    style.overscrollBehaviorY = 'none';
-    return () => {
-      style.removeProperty('overscroll-behavior-y');
-    };
-  }, [isVisible, still]);
 
   return (
     <>
@@ -59,7 +49,7 @@ const useInView = (
   React.useEffect(() => {
     if (ref.current == null) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry?.isIntersecting ?? false),
+      (entries) => setInView(entries.at(-1)?.isIntersecting ?? false),
       { rootMargin: margin },
     );
     observer.observe(ref.current);

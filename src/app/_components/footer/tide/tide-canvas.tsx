@@ -9,6 +9,7 @@ import { tideShader } from './shaders';
 
 const REST_LIFT = 34;
 const MAX_PULL = 130;
+const NEAR_END = 100;
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 interface TideCanvasProps {
@@ -27,7 +28,7 @@ export default function TideCanvas({
     <Canvas
       aria-hidden
       dpr={[1, 2]}
-      frameloop={still ? 'demand' : active ? 'always' : 'never'}
+      frameloop={active && !still ? 'always' : 'demand'}
       gl={{ alpha: true, antialias: false, depth: false, stencil: false }}
       style={{ pointerEvents: 'none' }}
     >
@@ -44,13 +45,18 @@ const Tide = ({ pageRef, artRef, active, still }: TideCanvasProps) => {
   const sim = React.useRef<Simulation | null>(null);
 
   React.useEffect(() => {
-    const next = createSimulation(gl, size.width, size.height);
+    const next = createSimulation(gl);
     sim.current = next;
     invalidate();
     return () => {
       sim.current = null;
       next.dispose();
     };
+  }, [gl, invalidate]);
+
+  React.useEffect(() => {
+    sim.current?.resize(size.width, size.height);
+    invalidate();
   }, [gl, size.width, size.height, invalidate]);
 
   React.useEffect(() => {
@@ -68,7 +74,7 @@ const Tide = ({ pageRef, artRef, active, still }: TideCanvasProps) => {
     const query = window.matchMedia(DARK_QUERY);
     query.addEventListener('change', read);
     return () => query.removeEventListener('change', read);
-  }, [artRef, theme, size.width, size.height, invalidate]);
+  }, [gl, artRef, theme, invalidate]);
 
   const input = React.useRef(createInput());
 
@@ -78,14 +84,17 @@ const Tide = ({ pageRef, artRef, active, still }: TideCanvasProps) => {
   }, [still]);
 
   React.useEffect(() => {
-    if (!active) return;
+    invalidate();
+  }, [active, invalidate]);
+
+  React.useEffect(() => {
+    if (still) return;
     const page = pageRef.current;
-    const state = input.current;
     return () => {
-      Object.assign(state, createInput());
       page?.style.removeProperty('translate');
+      document.documentElement.style.removeProperty('overscroll-behavior-y');
     };
-  }, [active, pageRef]);
+  }, [still, pageRef]);
 
   useFrame((state, frameDelta) => {
     const art = artRef.current;
@@ -110,6 +119,13 @@ const Tide = ({ pageRef, artRef, active, still }: TideCanvasProps) => {
         m.levelSpeed += ((shown - m.level) * 45 - m.levelSpeed * 11) * dt;
         m.level += m.levelSpeed * dt;
       }
+      // Off screen, keep drawing until the water has drained out of the canvas.
+      if (!active && !isSettled(m)) invalidate();
+
+      // The browser's own bounce would fight the stretch.
+      document.documentElement.style.overscrollBehaviorY =
+        active && distanceToEnd() < NEAR_END ? 'none' : '';
+
       if (Math.abs(m.lift) < 0.1) page.style.removeProperty('translate');
       else page.style.translate = `0 ${(-m.lift).toFixed(2)}px`;
 
@@ -144,16 +160,12 @@ const Tide = ({ pageRef, artRef, active, still }: TideCanvasProps) => {
 
 type Simulation = ReturnType<typeof createSimulation>;
 
-const createSimulation = (
-  gl: ConstructorParameters<typeof Fluid>[0],
-  width: number,
-  height: number,
-) => {
+const createSimulation = (gl: ConstructorParameters<typeof Fluid>[0]) => {
   const tide = createPass(tideShader, {
     uTexel: { value: new Vector2() },
     uVelocity: { value: null as Texture | null },
     uWake: { value: null as Texture | null },
-    uSize: { value: new Vector2(width, height) },
+    uSize: { value: new Vector2(1, 1) },
     uPixelRatio: { value: 1 },
     uTime: { value: 0 },
     uLevel: { value: 0 },
@@ -162,12 +174,16 @@ const createSimulation = (
     uAccent: { value: new Color() },
   });
   const quad = new FullscreenQuad(tide.material);
-  const fluid = new Fluid(gl, quad, width, height);
+  const fluid = new Fluid(gl, quad);
 
   return {
     tide,
     quad,
     fluid,
+    resize: (width: number, height: number) => {
+      tide.uniforms.uSize.value.set(width, height);
+      fluid.resize(width, height);
+    },
     dispose: () => {
       fluid.dispose();
       quad.dispose();
@@ -244,9 +260,16 @@ const setColor = (color: Color, styles: CSSStyleDeclaration, name: string) => {
   color.setStyle(styles.getPropertyValue(name).trim(), LinearSRGBColorSpace);
 };
 
-const isAtEnd = () =>
-  window.innerHeight + window.scrollY >=
-  document.documentElement.scrollHeight - 3;
+const distanceToEnd = () =>
+  document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+
+const isAtEnd = () => distanceToEnd() <= 3;
+
+const isSettled = (input: ReturnType<typeof createInput>) =>
+  input.level < 0.002 &&
+  Math.abs(input.levelSpeed) < 0.01 &&
+  Math.abs(input.lift) < 0.1 &&
+  Math.abs(input.liftSpeed) < 1;
 
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
