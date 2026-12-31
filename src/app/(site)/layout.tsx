@@ -1,4 +1,5 @@
 import { Footer } from '@/app/_components/footer/footer';
+import { TideStage } from '@/app/_components/footer/tide/tide-stage';
 import { Navigation } from '@/app/_components/navigation/navigation';
 import { css } from 'ds/css';
 
@@ -8,19 +9,20 @@ interface SiteLayoutProps {
 
 export default function SiteLayout({ children }: SiteLayoutProps) {
   return (
-    <div className={container}>
-      <div className={wrapper}>
-        <Navigation />
-        <main className={main}>{children}</main>
-        <Footer />
+    <TideStage>
+      <div className={container}>
+        <div className={wrapper}>
+          <Navigation />
+          <main className={main}>{children}</main>
+          <Footer />
+        </div>
       </div>
-    </div>
+    </TideStage>
   );
 }
 
 const container = css({
   w: 'full',
-  bgColor: 'uiBg',
   h: 'full',
   minH: 'screenH',
   display: 'flex',
